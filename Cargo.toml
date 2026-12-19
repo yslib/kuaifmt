@@ -1,0 +1,21 @@
+[workspace]
+members = ["crates/kuaifmt-core"]
+default-members = [".", "crates/kuaifmt-core"]
+resolver = "3"
+
+[workspace.dependencies]
+syntax = { git = "https://github.com/yslib/kuai.git", rev = "13b5c130c26daa6c82885c0d8b124eed4261ad06" }
+
+[package]
+name = "kuaifmt"
+version = "0.1.0"
+edition = "2024"
+description = "Command-line formatter for Kuai"
+repository = "https://github.com/yslib/kuaifmt"
+publish = false
+
+[dependencies]
+clap = { version = "4.5.54", features = ["derive"] }
+kuaifmt-core = { path = "crates/kuaifmt-core" }
+tempfile = "3.24.0"
+walkdir = "2.5.0"

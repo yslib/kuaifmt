@@ -1,0 +1,11 @@
+[package]
+name = "kuaifmt-core"
+version = "0.1.0"
+edition = "2024"
+description = "Source-preserving Kuai formatting for editors and the kuaifmt CLI"
+repository = "https://github.com/yslib/kuaifmt"
+publish = false
+
+[dependencies]
+pretty = "0.10.0"
+syntax.workspace = true
