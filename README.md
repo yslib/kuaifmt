@@ -70,13 +70,13 @@ Tests compare ASTs and check idempotence at two widths for valid files,
 and require invalid files to fail.
 
 When changing the syntax revision, refresh the entire corpus from
-`crates/kuai-syntax/tests/cases` at that revision, including deletions.
+`kuai-test/corpus/cases/syntax` at that revision, including deletions.
 Keep local formatter-specific cases in the Rust tests. After committing,
 compare the two Git tree IDs below from the formatter checkout with `REV` set to the new commit. They must
 match. Update `Cargo.lock` and run the checks above before updating the
 server's formatter pin.
 
 ```sh
-git -C /path/to/kuai rev-parse "$REV":crates/kuai-syntax/tests/cases
+git -C /path/to/kuai rev-parse "$REV":kuai-test/corpus/cases/syntax
 git rev-parse HEAD:crates/kuaifmt-core/tests/cases
 ```

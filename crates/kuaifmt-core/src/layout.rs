@@ -219,6 +219,7 @@ impl<'a> Printer<'a> {
             return self.arena.nil();
         };
         let mut rest = self.arena.nil();
+        let mut after_pipe = false;
         for (item, next) in items {
             let part = match self.separator(parent, prev, item, inline_block) {
                 Gap::Tight => next,
@@ -227,7 +228,10 @@ impl<'a> Printer<'a> {
                 Gap::Blank => self.raw_line().append(self.arena.hardline()).append(next),
                 Gap::Soft => self.arena.line().append(next),
             };
-            rest = rest.append(part);
+            // Align wrapped qualifiers and their comments under the first
+            // qualifier, past the leading "| " in any comprehension form.
+            after_pipe |= parent == K::Qualified && token(prev) == Some(T::Pipe);
+            rest = rest.append(if after_pipe { part.nest(2) } else { part });
             prev = item;
         }
         if !inline_block

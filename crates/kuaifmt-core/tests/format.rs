@@ -265,3 +265,40 @@ fn parser_corpus_is_preserved_and_idempotent() {
     assert!(valid_count > 0);
     assert!(invalid_count > 0);
 }
+
+#[test]
+fn coordinate_forms_keep_their_delimiters() {
+    check(
+        concat!(
+            "let p:(T,)[M,.. F,_];",
+            "let a=A[(i,j)|(i,j) in ps,];",
+            "let b=A[((i,j)|(i,j) in ps)];",
+            "let c=A[[(i,j)|(i,j) in ps]];",
+            "let d=A[(i|i in I),j];",
+            "A[i,];A[];",
+        ),
+        concat!(
+            "let p: (T,)[M, ..F, _];\n",
+            "let a = A[(i, j) | (i, j) in ps,];\n",
+            "let b = A[((i, j) | (i, j) in ps)];\n",
+            "let c = A[[(i, j) | (i, j) in ps]];\n",
+            "let d = A[(i | i in I), j];\n",
+            "A[i,];\nA[];\n",
+        ),
+    );
+}
+
+#[test]
+fn wrapped_qualifiers_align_after_the_pipe() {
+    check(
+        "let t=A[(i,j)|i in I,// 行\nj in J,ok[i,j],];",
+        concat!(
+            "let t = A[\n",
+            "    (i, j)\n",
+            "    | i in I, // 行\n",
+            "      j in J,\n",
+            "      ok[i, j],\n",
+            "];\n",
+        ),
+    );
+}

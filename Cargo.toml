@@ -4,7 +4,7 @@ default-members = [".", "crates/kuaifmt-core"]
 resolver = "3"
 
 [workspace.dependencies]
-syntax = { git = "https://github.com/yslib/kuai.git", rev = "13b5c130c26daa6c82885c0d8b124eed4261ad06" }
+syntax = { git = "https://github.com/yslib/kuai.git", rev = "dc4a5972b8bb61b3d4adf6753761fd1087259fca" }
 
 [package]
 name = "kuaifmt"
