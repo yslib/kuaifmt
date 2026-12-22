@@ -302,3 +302,19 @@ fn wrapped_qualifiers_align_after_the_pipe() {
         ),
     );
 }
+
+#[test]
+fn dimension_constraints_in_signatures() {
+    check(
+        "func tile<N>(x:f32[N])->f32[N%16] where N%16==0,N>0,;func f()where N!=M{}",
+        "func tile<N>(x: f32[N]) -> f32[N % 16] where N % 16 == 0, N > 0,;\nfunc f() where N != M {}\n",
+    );
+    check(
+        "func f(x:T[N])where N>=1,// 下界\n(N+1)*2<=M,;",
+        "func f(x: T[N])\nwhere\n    N >= 1, // 下界\n    (N + 1) * 2 <= M,;\n",
+    );
+    check(
+        "func f()where N>=1,// 下界\nN<M,{run();}",
+        "func f()\nwhere\n    N >= 1, // 下界\n    N < M,\n{\n    run();\n}\n",
+    );
+}

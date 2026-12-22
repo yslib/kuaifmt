@@ -142,7 +142,7 @@ impl<'a> Printer<'a> {
         if matches!(b, Some(T::SemiColon | T::Colon | T::Dot | T::DoubleColon)) {
             return Gap::Tight;
         }
-        if a == Some(T::Comma) {
+        if matches!(a, Some(T::Comma | T::KwWhere)) {
             return Gap::Soft;
         }
         if a == Some(T::SemiColon) || b == Some(T::Pipe) {
@@ -166,7 +166,8 @@ impl<'a> Printer<'a> {
             | (K::Call | K::AttributeItem, Some(K::Arguments))
             | (K::Index, Some(K::Indices))
             | (K::TensorType, Some(K::Shape)) => Gap::Tight,
-            (K::Binary(_) | K::DimBinary(_) | K::Conditional, _)
+            (K::Prototype, Some(K::WhereClause)) => Gap::Soft,
+            (K::Binary(_) | K::DimBinary(_) | K::DimConstraint(_) | K::Conditional, _)
                 if b.is_some() && !inline_block =>
             {
                 Gap::Soft
@@ -237,7 +238,12 @@ impl<'a> Printer<'a> {
         if !inline_block
             && matches!(
                 parent,
-                K::Dimensions | K::Binary(_) | K::DimBinary(_) | K::Conditional
+                K::Dimensions
+                    | K::WhereClause
+                    | K::Binary(_)
+                    | K::DimBinary(_)
+                    | K::DimConstraint(_)
+                    | K::Conditional
             )
         {
             rest = rest.nest(self.indent);
@@ -276,13 +282,30 @@ impl<'a> Printer<'a> {
             let doc = open.append(body).append(after).append(close);
             return if block { doc } else { doc.group() };
         }
+        // A wrapped signature puts the opening brace back at function indent.
+        // Group the break with the signature so the body cannot force it.
+        if parent == K::Function
+            && let [.., (Element::Node(proto), _), (Element::Node(block), _)] = items.as_slice()
+            && block.kind() == K::Block
+            && proto.children().any(|n| n.kind() == K::WhereClause)
+        {
+            let (_, body) = items.pop().unwrap();
+            return self
+                .sequence(parent, items.drain(..), false)
+                .append(self.arena.line())
+                .group()
+                .append(body);
+        }
         // Preserve the natural junction in expressions such as
         // `{ x } if cond else { y }` even when both blocks span lines.
         let inline_block = matches!(parent, K::Binary(_) | K::Conditional)
             && items.iter().any(|(e, _)| kind(*e) == Some(K::Block));
         let doc = self.sequence(parent, items.drain(..), inline_block);
         match parent {
-            K::Qualified
+            K::Prototype
+            | K::WhereClause
+            | K::DimConstraint(_)
+            | K::Qualified
             | K::Row
             | K::Dimensions
             | K::Binary(_)
