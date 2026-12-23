@@ -404,7 +404,7 @@ dependencies = [
 [[package]]
 name = "syntax"
 version = "0.1.0"
-source = "git+https://github.com/yslib/kuai.git?rev=736dee5550e4266b1f84b0599e898fcd82a5d5e9#736dee5550e4266b1f84b0599e898fcd82a5d5e9"
+source = "git+https://github.com/yslib/kuai.git?rev=d813fc42b2972bfe7729552618f742c4d63b6616#d813fc42b2972bfe7729552618f742c4d63b6616"
 dependencies = [
  "lasso",
  "logos",
